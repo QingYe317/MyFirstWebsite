@@ -10,8 +10,8 @@ backend/target/
 *.iml
 .vscode/
 
-# 个人敏感文件（简历、照片等，不上传）
-assets/
+# 个人敏感文件（简历、照片等，不上传）——仅项目根目录，不影响 frontend/src/assets
+/assets/
 
 # 系统与日志
 .DS_Store

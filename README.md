@@ -16,7 +16,7 @@
 ```
 personal-site/
 ├── README.md                  # 本文件
-├── 演示检查清单.md             # 答辩/提交前逐项验证清单
+├── 演示检查清单.md             # 逐项验证清单
 ├── backend/                   # 后端（用 IDEA 打开这个目录）
 │   ├── pom.xml
 │   └── src/main/

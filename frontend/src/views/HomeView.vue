@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { getProfile, getProjects, getArticles } from '../api'
 import { abbr } from '../utils'
+import { projectCover } from '../data/covers'
 import avatarImg from '../assets/avatar.jpg'
 
 // 首页数据：个人信息 + 作品 + 文章（完整列表用于统计，精选前 3 个）
@@ -124,7 +125,8 @@ onUnmounted(() => clearTimeout(timer))
           class="card featured-main"
         >
           <div class="featured-cover">
-            <span class="cover-abbr">{{ abbr(mainProject.name) }}</span>
+            <img v-if="projectCover(mainProject.name)" :src="projectCover(mainProject.name)" :alt="mainProject.name" />
+            <span v-else class="cover-abbr">{{ abbr(mainProject.name) }}</span>
           </div>
           <h3>{{ mainProject.name }}</h3>
           <p class="card-desc">{{ mainProject.description }}</p>
@@ -141,7 +143,16 @@ onUnmounted(() => clearTimeout(timer))
           rel="noopener noreferrer"
           class="card featured-side"
         >
-          <h3><span class="side-abbr">{{ abbr(p.name) }}</span>{{ p.name }}</h3>
+          <h3>
+            <img
+              v-if="projectCover(p.name)"
+              :src="projectCover(p.name)"
+              :alt="p.name"
+              class="side-cover"
+            />
+            <span v-else class="side-abbr">{{ abbr(p.name) }}</span>
+            {{ p.name }}
+          </h3>
           <p class="card-desc">{{ p.description }}</p>
           <div class="tags">
             <span v-for="t in (p.techStack || '').split(',')" :key="t" class="tag tag-small">{{ t }}</span>

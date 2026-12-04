@@ -1,12 +1,39 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-// 路由配置：首页、作品、博客列表、文章详情、关于我
+// 路由配置：前台 5 个页面 + 后台管理台（/admin）
 const routes = [
   { path: '/', component: () => import('../views/HomeView.vue') },
   { path: '/projects', component: () => import('../views/ProjectsView.vue') },
   { path: '/articles', component: () => import('../views/ArticlesView.vue') },
   { path: '/articles/:id', component: () => import('../views/ArticleDetailView.vue') },
   { path: '/about', component: () => import('../views/AboutView.vue') },
+  {
+    path: '/admin',
+    component: () => import('../views/admin/AdminLayout.vue'),
+    children: [
+      { path: '', redirect: '/admin/dashboard' },
+      {
+        path: 'dashboard',
+        component: () => import('../views/admin/AdminDashboard.vue'),
+        meta: { title: '数据概览' },
+      },
+      {
+        path: 'profile',
+        component: () => import('../views/admin/AdminProfile.vue'),
+        meta: { title: '个人信息' },
+      },
+      {
+        path: 'projects',
+        component: () => import('../views/admin/AdminProjects.vue'),
+        meta: { title: '作品管理' },
+      },
+      {
+        path: 'articles',
+        component: () => import('../views/admin/AdminArticles.vue'),
+        meta: { title: '文章管理' },
+      },
+    ],
+  },
 ]
 
 export default createRouter({

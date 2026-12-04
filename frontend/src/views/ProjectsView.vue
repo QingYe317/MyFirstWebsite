@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { getProjects } from '../api'
 import { abbr } from '../utils'
+import { projectCover } from '../data/covers'
 
 // 作品列表：大卡纵向排列，封面占位 + 项目名缩写
 const projects = ref([])
@@ -25,7 +26,8 @@ onMounted(async () => {
         class="card project-card"
       >
         <div class="project-cover">
-          <span class="cover-abbr">{{ abbr(p.name) }}</span>
+          <img v-if="projectCover(p.name)" :src="projectCover(p.name)" :alt="p.name" />
+          <span v-else class="cover-abbr">{{ abbr(p.name) }}</span>
         </div>
         <div class="project-body">
           <h3>{{ p.name }}</h3>
