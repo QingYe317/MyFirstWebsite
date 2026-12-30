@@ -1,10 +1,12 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { useLoad } from '../composables/useLoad'
+import LoadError from '../components/LoadError.vue'
+import { ref } from 'vue'
 import { getProfile } from '../api'
 import avatarImg from '../assets/avatar.jpg'
 
 // 关于我：左栏个人信息（粘性），右栏技能 / 进行中 / 学习经历
-const profile = ref({})
+const { data: profile, failed, loading, load } = useLoad(getProfile, {})
 const copied = ref(false)
 
 // 技能分组展示（按类别整理，数据来自个人技能概况）
@@ -52,14 +54,12 @@ async function copyEmail() {
     // 复制失败时静默处理
   }
 }
-
-onMounted(async () => {
-  profile.value = await getProfile()
-})
 </script>
 
 <template>
-  <div class="container">
+  <LoadError v-if="failed" @retry="load" />
+  <div v-else-if="loading" class="container" role="status">正在加载…</div>
+  <div v-else class="container">
     <h1 class="page-title">关于我</h1>
 
     <div class="about-layout">
@@ -81,7 +81,7 @@ onMounted(async () => {
         </ul>
 
         <div class="contact-actions">
-          <button class="btn btn-primary" @click="copyEmail">复制邮箱</button>
+          <button v-if="profile.email" class="btn btn-primary" @click="copyEmail">复制邮箱</button>
           <a
             v-if="profile.github"
             :href="profile.github"

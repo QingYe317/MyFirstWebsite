@@ -1,9 +1,11 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { useLoad } from '../composables/useLoad'
+import LoadError from '../components/LoadError.vue'
+import { ref, computed } from 'vue'
 import { getArticles } from '../api'
 
 // 博客列表：按标签筛选（纯前端过滤）
-const articles = ref([])
+const { data: articles, failed, loading, load } = useLoad(getArticles, [])
 const activeTag = ref('全部')
 
 // 从文章数据中提取所有标签（去重）
@@ -17,14 +19,12 @@ const filteredArticles = computed(() =>
     ? articles.value
     : articles.value.filter((a) => a.tag === activeTag.value)
 )
-
-onMounted(async () => {
-  articles.value = await getArticles()
-})
 </script>
 
 <template>
-  <div class="container">
+  <LoadError v-if="failed" @retry="load" />
+  <div v-else-if="loading" class="container" role="status">正在加载…</div>
+  <div v-else class="container">
     <h1 class="page-title">博客列表</h1>
     <p class="page-subtitle">记录学习中的笔记、踩坑与心得</p>
 

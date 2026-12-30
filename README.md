@@ -1,118 +1,58 @@
-# 个人网站（Web 课程作业）
+# QingYe 个人网站
 
-一个基于 **Vue3 + SpringBoot 前后端分离**的个人展示网站骨架，包含首页、作品列表、博客列表、文章详情、关于我五个页面，响应式布局适配手机端。
+Vue 3 + Vite + Vue Router + Axios，后端使用 Java 17、Spring Boot、Spring Security、MyBatis-Plus 和 MySQL 8。前台提供首页、作品、博客、文章详情和关于页。管理台支持数据概览、个人信息编辑、作品和文章管理。
 
-## 技术栈
+## 从旧版升级
 
-| 层 | 技术 |
-|---|---|
-| 前端 | Vue3 + Vite + Vue Router + Axios，原生 CSS |
-| 后端 | SpringBoot 3.3.5 + Java 17 + MyBatis-Plus 3.5.7 |
-| 数据库 | MySQL 8，库名 `personal_site` |
-| 端口 | 前端 5173，后端 8080 |
+先备份已有数据库并停掉旧版本。旧版启动时会重置数据，请勿再用它连接正式库。新版关闭了启动 SQL 初始化，已有三张业务表的数据库可以直接沿用。**已有数据时跳过建表和示例导入。** 如旧密码曾实际使用，请先更换，并为网站创建独立数据库账号。旧提交中仍有原配置。
 
-## 目录结构
+## 首次建库
 
-```
-personal-site/
-├── README.md                  # 本文件
-├── 演示检查清单.md             # 逐项验证清单
-├── backend/                   # 后端（用 IDEA 打开这个目录）
-│   ├── pom.xml
-│   └── src/main/
-│       ├── java/com/example/personalsite/
-│       │   ├── PersonalSiteApplication.java   # 启动类
-│       │   ├── common/Result.java             # 统一返回 { code, message, data }
-│       │   ├── config/WebConfig.java          # CORS 配置
-│       │   ├── controller/                    # 三个 REST 控制器
-│       │   ├── entity/                        # Profile / Project / Article
-│       │   └── mapper/                        # MyBatis-Plus Mapper
-│       └── resources/
-│           ├── application.yml                # 数据源与 SQL 自动初始化配置
-│           ├── schema.sql                     # 建表脚本（幂等）
-│           └── data.sql                       # 示例数据（INSERT IGNORE 幂等）
-└── frontend/                  # 前端
-    ├── package.json
-    ├── vite.config.js         # /api 代理到 http://localhost:8080
-    └── src/
-        ├── main.js / App.vue / style.css
-        ├── router/index.js    # 5 个页面路由
-        ├── api/index.js       # 请求封装，失败自动切兜底数据
-        ├── data/fallback.js   # 兜底示例数据
-        ├── components/        # NavBar（含汉堡菜单）/ Footer
-        └── views/             # 5 个页面组件
-```
-
-## 数据库创建步骤
-
-只需创建数据库，建表和插数据由后端启动时自动完成：
+仅对空库操作。使用有建库和建表权限的账号，从仓库根目录进入 MySQL 客户端，执行以下命令。
 
 ```sql
 CREATE DATABASE personal_site DEFAULT CHARACTER SET utf8mb4;
+USE personal_site;
+SOURCE backend/src/main/resources/schema.sql;
 ```
 
-## 启动后端（二选一）
+可选的初始内容位于 `database/seed.sql`。需要原来的个人资料、3 个作品和 4 篇文章时，从仓库根目录用批处理导入一次，遇到错误时停止。不要使用 `--force`。
 
-### 方式一：IntelliJ IDEA
-
-1. IDEA 中 `File → Open`，选择 `backend` 目录打开
-2. 确认 Project SDK 为 JDK 17（`File → Project Structure → Project`；若未安装 JDK 17，可在 SDK 列表 → `Add SDK → Download JDK` 中直接下载 Temurin 17）
-3. 等待 Maven 依赖下载完成
-4. 运行 `PersonalSiteApplication` 主类
-5. 看到 `Tomcat started on port 8080` 即启动成功
-
-### 方式二：命令行 Maven
-
-要求 `JAVA_HOME` 指向 JDK 17 且 `mvn` 已加入 PATH：
-
-```bash
-cd backend
-mvn spring-boot:run
+```sh
+mysql --default-character-set=utf8mb4 -u <建库账号> -p personal_site < database/seed.sql
 ```
+
+Windows 请在 cmd 中执行导入，替换示例账号及尖括号。若不导入，首次登录后在管理台填写个人信息。根目录下的 `database/schema.sql` 是扩展设计稿，本应用只使用后端脚本的三张表。
+
+## 启动后端
+
+在 IDEA 的运行配置或服务管理器中设置以下环境变量。请勿把密钥写入仓库、前端变量或启动参数。Spring Boot 默认不会自动读取 .env 文件。
+
+| 变量 | 设置方法 |
+| --- | --- |
+| DB_URL | 例如 `jdbc:mysql://127.0.0.1:3306/personal_site?serverTimezone=Asia/Shanghai` |
+| DB_USERNAME | 专用账号，仅授予业务表 SELECT、INSERT、UPDATE、DELETE 权限 |
+| DB_PASSWORD | 该账号的独立密码 |
+| ADMIN_PASSWORD_HASH | 管理员密码的完整 BCrypt 哈希，成本至少为 10，建议 12 |
+| SPRING_PROFILES_ACTIVE | 仅本机 HTTP 调试时设置为 `dev`，正式环境不设置 |
+
+管理员账号固定为 `admin`。在装有 Apache htpasswd 的终端运行 `htpasswd -nBC 12 admin`，按提示输入两次密码。将输出中 `admin:` 后面的完整字符串填入 ADMIN_PASSWORD_HASH，保留所有美元符号。在 Bash 或 PowerShell 中赋值时用单引号，IDEA 环境变量框内直接粘贴值。登录时输入原密码。修改哈希后重启服务即可更换密码并清除原有会话。
+
+在 backend 目录使用 JDK 17 和 Maven 运行 `mvn spring-boot:run`，或在 IDEA 运行 PersonalSiteApplication。默认监听 127.0.0.1:8080。单管理员凭据从环境加载，登录状态保存在服务端会话中，闲置 30 分钟失效。
 
 ## 启动前端
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+在 frontend 目录使用 Node.js 22 和 npm 执行 `npm ci`、`npm run dev`，浏览器访问 [首页](http://localhost:5173) 或 [管理台](http://localhost:5173/admin)。前端通过同源 /api 代理访问后端。
 
-浏览器打开 <http://localhost:5173> 即可看到页面。
+仅演示前台时，可在本机 `frontend/.env.local` 写入 `VITE_DEMO=true` 后重启 Vite。此时前台固定使用演示内容，后台仍需连接真实服务。联调前删除该设置。生产构建不会启用演示数据。
 
-> 特性：即使**只启动前端**（不启动后端和 MySQL），页面也会自动使用内置兜底数据，完整可看，不会白屏。
+## 生产部署
 
-## 后端接口
+1. 在 backend 目录运行 `mvn clean package`。测试使用临时 H2 数据库。给服务进程注入上述四个必填变量，确保未启用 dev，再运行 `java -jar target/personal-site-1.0.0.jar`。使用普通系统账号和进程管理器保持服务运行。
+2. 在 frontend 目录执行 `npm ci` 和 `npm run build`。将 dist 目录内的文件部署到 /var/www/personal-site。不要将仓库、数据库脚本或后端配置放入静态目录。
+3. 在同一台服务器上，将 [Nginx 示例](deploy/nginx.conf) 中的 example.com、证书路径和静态目录替换为实际值。确保 nginx.conf 的 http 块加载 mime.types，并在该块内引入示例文件一次。执行 `nginx -t` 通过后重载。仅对外开放网站的 HTTP 和 HTTPS 端口。
+4. 通过 HTTPS 访问 /admin/login。默认 Cookie 要求 HTTPS，前后端使用同一域名。按[验收清单](演示检查清单.md)验证。升级前备份数据库，回滚时也要使用关闭启动初始化的版本。
 
-| 接口 | 说明 |
-|---|---|
-| GET /api/profile | 个人信息 |
-| GET /api/projects | 作品列表（按 sort_order 升序） |
-| GET /api/articles | 文章列表（按时间倒序） |
-| GET /api/articles/{id} | 文章详情 |
+## 接口约定
 
-统一返回结构：`{ "code": 200, "message": "success", "data": ... }`
-
-## 常见问题
-
-1. **后端启动报数据库连接失败**：确认 MySQL 已启动、`personal_site` 库已创建、application.yml 中密码与你的 root 密码（默认 1234）一致。
-2. **端口被占用**：后端改 `application.yml` 的 `server.port`，前端改 `vite.config.js` 的 `server.port`（代理 target 也要同步改）。
-3. **页面显示的是示例数据**：说明后端未启动或接口请求失败，属正常兜底行为；启动后端并刷新页面即可切换为数据库真实数据。
-4. **npm install 很慢**：可切换国内镜像：`npm config set registry https://registry.npmmirror.com`。
-5. **mvn 命令找不到**：本机 Maven 安装在 `C:\develop\1.Java\apache-maven-3.9.16`（未加入 PATH），命令行启动方式：
-
-   ```cmd
-   set JAVA_HOME=C:\develop\1.Java\jdk-17
-   C:\develop\1.Java\apache-maven-3.9.16\bin\mvn.cmd spring-boot:run
-   ```
-
-   日常开发推荐直接用 IDEA 方式启动。
-6. **启动报 NoClassDefFoundError: SpringApplication（中文用户名电脑）**：已通过 `C:\Users\橙子\.m2\settings.xml` 将 Maven 本地仓库迁至 `C:\develop\1.Java\maven-repo` 解决，请勿删除该配置文件；同理 `application.yml` 中 `spring.sql.init.encoding: utf-8` 解决了示例数据中文乱码，请勿删除。
-
-## 后续扩展点
-
-- 文章 Markdown 渲染（引入 markdown-it）
-- 后台管理界面（文章/作品的增删改）
-- 图片上传（作品封面、头像）
-- 登录鉴权（Spring Security 或 JWT）
-- 评论功能、归档页面、暗色主题
+公开读取使用 GET /api/profile、/api/projects、/api/articles 和 /api/articles/{id}。详情缺失返回 HTTP 404。管理接口统一位于 /api/admin/ 下，需要管理员会话。GET /api/auth/session 返回登录状态与 CSRF 令牌，登录、退出和管理写操作均携带 X-CSRF-TOKEN。POST /api/auth/login 接收表单字段 username、password，POST /api/auth/logout 注销会话。

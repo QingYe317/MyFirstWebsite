@@ -1,19 +1,18 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { useLoad } from '../composables/useLoad'
+import LoadError from '../components/LoadError.vue'
 import { getProjects } from '../api'
 import { abbr } from '../utils'
 import { projectCover } from '../data/covers'
 
 // 作品列表：大卡纵向排列，封面占位 + 项目名缩写
-const projects = ref([])
-
-onMounted(async () => {
-  projects.value = await getProjects()
-})
+const { data: projects, failed, loading, load } = useLoad(getProjects, [])
 </script>
 
 <template>
-  <div class="container">
+  <LoadError v-if="failed" @retry="load" />
+  <div v-else-if="loading" class="container" role="status">正在加载…</div>
+  <div v-else class="container">
     <h1 class="page-title">作品列表</h1>
     <p class="page-subtitle">记录我做过的一些课程设计与练手项目</p>
 

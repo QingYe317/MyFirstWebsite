@@ -1,9 +1,15 @@
 import axios from 'axios'
+import { csrfHeaders } from './auth'
 
 // 管理端请求实例：不走兜底数据，失败直接抛错交给页面提示
 const http = axios.create({
   baseURL: '/api/admin',
   timeout: 10000,
+})
+
+http.interceptors.request.use(async (config) => {
+  if (config.method !== 'get') Object.assign(config.headers, await csrfHeaders())
+  return config
 })
 
 http.interceptors.response.use(
@@ -17,7 +23,10 @@ http.interceptors.response.use(
   },
   (err) => {
     let msg = '网络异常，请稍后重试'
-    if (err.code === 'ECONNABORTED') {
+    if ([401, 403].includes(err.response?.status)) {
+      window.location.replace('/admin/login')
+      msg = '登录已失效，请重新登录'
+    } else if (err.code === 'ECONNABORTED') {
       msg = '请求超时，请检查后端服务'
     } else if (err.response) {
       msg = (err.response.data && err.response.data.message) || `请求失败（${err.response.status}）`

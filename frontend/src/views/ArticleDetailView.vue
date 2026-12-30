@@ -1,25 +1,18 @@
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { useLoad } from '../composables/useLoad'
+import LoadError from '../components/LoadError.vue'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { getArticle } from '../api'
 
 // 文章详情：正文按空行分段展示（纯文本，不做 Markdown 渲染）
 const route = useRoute()
-const article = ref(null)
-const loading = ref(true)
+const { data: article, failed, loading, load } = useLoad(() => getArticle(route.params.id), null)
 
 // 阅读时长估算：按每分钟约 400 字计算
 const readMinutes = computed(() =>
   Math.max(1, Math.ceil((article.value?.content || '').length / 400))
 )
-
-async function load() {
-  loading.value = true
-  article.value = (await getArticle(route.params.id)) || null
-  loading.value = false
-}
-
-onMounted(load)
 
 // 同组件内切换文章 id 时重新加载
 watch(() => route.params.id, load)
@@ -39,6 +32,8 @@ watch(() => route.params.id, load)
         <div class="skeleton-bar short"></div>
       </div>
 
+      <LoadError v-else-if="failed" @retry="load" />
+
       <!-- 正文 -->
       <template v-else-if="article">
         <div class="article-head">
@@ -50,13 +45,13 @@ watch(() => route.params.id, load)
           </div>
         </div>
         <div class="article-content">
-          <p v-for="(para, i) in article.content.split(/\n+/)" :key="i">{{ para }}</p>
+          <p v-for="(para, i) in (article.content || '').split(/\n+/)" :key="i">{{ para }}</p>
         </div>
       </template>
 
       <!-- 文章不存在 -->
       <div v-else class="article-missing">
-        <p>文章不存在</p>
+        <h1>404 · 文章不存在</h1>
       </div>
     </div>
   </div>

@@ -1,13 +1,9 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { useLoad } from '../composables/useLoad'
 import { getProfile } from '../api'
 
 // 页脚展示个人信息中的 GitHub / 邮箱链接
-const profile = ref({})
-
-onMounted(async () => {
-  profile.value = await getProfile()
-})
+const { data: profile } = useLoad(getProfile, {})
 
 const year = new Date().getFullYear()
 </script>

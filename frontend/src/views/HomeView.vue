@@ -1,14 +1,20 @@
 <script setup>
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { useLoad } from '../composables/useLoad'
+import LoadError from '../components/LoadError.vue'
+import { ref, computed, watch, onUnmounted } from 'vue'
 import { getProfile, getProjects, getArticles } from '../api'
 import { abbr } from '../utils'
 import { projectCover } from '../data/covers'
 import avatarImg from '../assets/avatar.jpg'
 
 // 首页数据：个人信息 + 作品 + 文章（完整列表用于统计，精选前 3 个）
-const profile = ref({})
-const projects = ref([])
-const articles = ref([])
+const { data, failed, loading, load } = useLoad(
+  () => Promise.all([getProfile(), getProjects(), getArticles()]),
+  [{}, [], []]
+)
+const profile = computed(() => data.value[0])
+const projects = computed(() => data.value[1])
+const articles = computed(() => data.value[2])
 
 const featuredProjects = computed(() => projects.value.slice(0, 3))
 const mainProject = computed(() => featuredProjects.value[0] || null)
@@ -53,12 +59,6 @@ function startTyping() {
   tick()
 }
 
-onMounted(async () => {
-  profile.value = await getProfile()
-  projects.value = await getProjects()
-  articles.value = await getArticles()
-})
-
 // profile 加载完成后启动打字机
 watch(
   () => profile.value.title,
@@ -71,7 +71,9 @@ onUnmounted(() => clearTimeout(timer))
 </script>
 
 <template>
-  <div class="container">
+  <LoadError v-if="failed" @retry="load" />
+  <div v-else-if="loading" class="container" role="status">正在加载…</div>
+  <div v-else class="container">
     <!-- Hero：左栏文字构成视觉中心，右栏头像 + 状态 -->
     <section class="hero">
       <div class="hero-main">

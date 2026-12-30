@@ -1,3 +1,4 @@
+import { getSession } from '../api/auth'
 import { createRouter, createWebHistory } from 'vue-router'
 
 // 路由配置：前台 5 个页面 + 后台管理台（/admin）
@@ -7,8 +8,10 @@ const routes = [
   { path: '/articles', component: () => import('../views/ArticlesView.vue') },
   { path: '/articles/:id', component: () => import('../views/ArticleDetailView.vue') },
   { path: '/about', component: () => import('../views/AboutView.vue') },
+  { path: '/admin/login', name: 'login', component: () => import('../views/admin/AdminLogin.vue') },
   {
     path: '/admin',
+    meta: { requiresAdmin: true },
     component: () => import('../views/admin/AdminLayout.vue'),
     children: [
       { path: '', redirect: '/admin/dashboard' },
@@ -36,7 +39,7 @@ const routes = [
   },
 ]
 
-export default createRouter({
+const router = createRouter({
   history: createWebHistory(),
   routes,
   // 切换页面时回到顶部
@@ -44,3 +47,15 @@ export default createRouter({
     return { top: 0 }
   },
 })
+
+router.beforeEach(async (to) => {
+  if (!to.meta.requiresAdmin) return
+  try {
+    if ((await getSession()).authenticated) return
+  } catch {
+    return { name: 'login', query: { unavailable: '1' } }
+  }
+  return { name: 'login' }
+})
+
+export default router

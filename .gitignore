@@ -17,3 +17,10 @@ backend/target/
 .DS_Store
 Thumbs.db
 *.log
+
+# 本机配置与凭据
+.env
+.env.*
+!.env.example
+*.pem
+*.key

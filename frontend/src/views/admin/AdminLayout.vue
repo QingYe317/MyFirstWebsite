@@ -2,6 +2,18 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import './admin.css'
+import { logout } from '../../api/auth'
+import { showToast } from './ui'
+
+async function signOut() {
+  try {
+    await logout()
+    window.location.replace('/admin/login')
+  } catch {
+    showToast('退出失败，请重试', 'error')
+  }
+}
+
 import AdminToast from './AdminToast.vue'
 import AdminConfirm from './AdminConfirm.vue'
 
@@ -42,10 +54,7 @@ const nav = [
     <div class="adm-main">
       <header class="adm-topbar">
         <h1 class="adm-page-title">{{ title }}</h1>
-        <div class="adm-topbar-right">
-          <span class="adm-dot"></span>
-          内容管理系统
-        </div>
+        <button class="adm-btn adm-btn-ghost adm-btn-sm" @click="signOut">退出登录</button>
       </header>
 
       <main class="adm-content">

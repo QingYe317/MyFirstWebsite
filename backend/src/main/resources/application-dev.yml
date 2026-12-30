@@ -1,0 +1,3 @@
+# 仅供本地 HTTP 调试。使用独立的开发库，首次运行前手动建表。
+server.servlet.session.cookie.secure: false
+spring.datasource.url: ${DB_URL:jdbc:mysql://localhost:3306/personal_site?serverTimezone=Asia/Shanghai}

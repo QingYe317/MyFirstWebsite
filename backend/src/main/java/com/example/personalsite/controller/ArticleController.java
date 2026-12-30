@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import org.springframework.http.ResponseEntity;
+
 import java.util.List;
 
 // 文章接口
@@ -32,11 +34,11 @@ public class ArticleController {
 
     // GET /api/articles/{id}：文章详情
     @GetMapping("/{id}")
-    public Result<Article> detail(@PathVariable Long id) {
+    public ResponseEntity<Result<Article>> detail(@PathVariable Long id) {
         Article article = articleMapper.selectById(id);
         if (article == null) {
-            return Result.error(404, "文章不存在");
+            return ResponseEntity.status(404).body(Result.error(404, "文章不存在"));
         }
-        return Result.ok(article);
+        return ResponseEntity.ok(Result.ok(article));
     }
 }
